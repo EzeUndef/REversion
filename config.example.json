@@ -1,0 +1,10 @@
+[
+  {
+    "nombre": "Ejemplo App",
+    "repo": "usuario/repositorio-github",
+    "ip": "192.168.X.X",
+    "usuario": "usuario_ssh",
+    "clave": "tu_password_aqui",
+    "comando": "docker inspect --format '{{.Config.Image}}' mi-contenedor | cut -d':' -f2"
+  }
+]

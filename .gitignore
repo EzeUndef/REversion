@@ -1,0 +1,8 @@
+# Archivo con credenciales reales (NUNCA subir a GitHub)
+config.json
+users.json
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+.venv/
