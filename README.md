@@ -12,10 +12,8 @@ V1.0
 
 26-8-2026
 V1.1
-
-
-A futuro 
 -Integracion con los sistemas SIU
 -Categorización y Filtros de Sistemas
 -Enlaces Directos e Identificación
 -Notificaciones Automáticas (Telegram / Slack / Discord / Email)
+

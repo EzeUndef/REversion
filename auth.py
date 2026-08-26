@@ -1,65 +1,64 @@
 import streamlit as st
-import json
-import os
-import hashlib
-
-USERS_FILE = "users.json"
-
-def cargar_usuarios():
-    if not os.path.exists(USERS_FILE):
-        st.error(f"🚨 No se encontró el archivo de usuarios '{USERS_FILE}'.")
-        st.stop()
-    with open(USERS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-def generar_hash(password):
-    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+from database import verificar_credenciales, cambiar_password
 
 def requerir_autenticacion():
     if "autenticado" not in st.session_state:
         st.session_state["autenticado"] = False
+        st.session_state["usuario"] = None
+        st.session_state["rol"] = None
+        st.session_state["nombre"] = None
 
     if not st.session_state["autenticado"]:
-        st.title("🛡️ REversion - Control de Acceso")
-        st.subheader("Inicia sesión para acceder al panel")
+        st.markdown("<h2 style='text-align: center;'>🛡️ REversion - Iniciar Sesión</h2>", unsafe_allow_html=True)
         
-        col_login, _ = st.columns([1, 2])
-        with col_login:
+        _, col_center, _ = st.columns([1, 1.5, 1])
+        with col_center:
             with st.form("form_login"):
-                usuario_raw = st.text_input("Usuario")
-                password_raw = st.text_input("Contraseña", type="password")
-                btn_login = st.form_submit_button("🔑 Iniciar Sesión", use_container_width=True)
+                user_input = st.text_input("Usuario")
+                pass_input = st.text_input("Contraseña", type="password")
+                submit = st.form_submit_button("🔑 Entrar", use_container_width=True)
 
-                if btn_login:
-                    usuarios = cargar_usuarios()
-                    
-                    # Limpiar espacios y normalizar usuario a minúsculas
-                    user = usuario_raw.strip().lower()
-                    pwd = password_raw.strip()
-                    hash_ingresado = generar_hash(pwd)
-
-                    if user in usuarios:
-                        data_user = usuarios[user]
-                        pwd_guardada = data_user.get("password") or data_user.get("hash_password")
-                        
-                        # Validar tanto si está en Hash como si está en texto plano
-                        if pwd_guardada == hash_ingresado or pwd_guardada == pwd:
-                            st.session_state["autenticado"] = True
-                            st.session_state["usuario_actual"] = data_user.get("nombre", user)
-                            st.success("✅ Acceso concedido")
-                            st.rerun()
-                        else:
-                            st.error("🚨 Contraseña incorrecta")
+                if submit:
+                    datos_user = verificar_credenciales(user_input, pass_input)
+                    if datos_user:
+                        st.session_state["autenticado"] = True
+                        st.session_state["usuario"] = datos_user["username"]
+                        st.session_state["rol"] = datos_user["rol"]
+                        st.session_state["nombre"] = datos_user["nombre_completo"]
+                        st.success(f"Bienvenido {datos_user['nombre_completo']}")
+                        st.rerun()
                     else:
-                        st.error("🚨 Usuario no encontrado")
-        
+                        st.error("🚨 Usuario o contraseña incorrectos.")
         st.stop()
+    else:
+        with st.sidebar:
+            st.markdown(f"👤 **{st.session_state['nombre']}**")
+            st.caption(f"Rol: `{st.session_state['rol'].upper()}`")
+            
+            # --- AUTOSERVICIO DE PERFIL ---
+            with st.expander("🔐 Cambiar Contraseña"):
+                with st.form("form_change_pass", clear_on_submit=True):
+                    p_actual = st.text_input("Contraseña Actual", type="password")
+                    p_nueva = st.text_input("Nueva Contraseña", type="password")
+                    p_nueva2 = st.text_input("Confirmar Nueva", type="password")
+                    btn_change = st.form_submit_button("💾 Guardar", use_container_width=True)
 
-    # Barra lateral con usuario activo
-    with st.sidebar:
-        st.markdown("### 👤 Usuario Activo")
-        st.write(f"**`{st.session_state.get('usuario_actual', 'Usuario')}`**")
-        st.divider()
-        if st.button("🚪 Cerrar Sesión", use_container_width=True):
-            st.session_state["autenticado"] = False
-            st.rerun()
+                    if btn_change:
+                        if not p_actual or not p_nueva:
+                            st.error("Completa todos los campos.")
+                        elif p_nueva != p_nueva2:
+                            st.error("Las nuevas contraseñas no coinciden.")
+                        else:
+                            ok, msg = cambiar_password(st.session_state["usuario"], p_actual, p_nueva)
+                            if ok:
+                                st.success(msg)
+                            else:
+                                st.error(msg)
+
+            if st.button("🚪 Cerrar Sesión", use_container_width=True):
+                st.session_state["autenticado"] = False
+                st.session_state["usuario"] = None
+                st.session_state["rol"] = None
+                st.session_state["nombre"] = None
+                st.rerun()
+            st.divider()
