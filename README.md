@@ -20,3 +20,7 @@ V1.1
 
 31-8-2026
 -Correccion sobre la no lectura de los sistemas monitoreados error en las API's
+
+
+A corregir
+-Los demas apartados tienen cosas para mejorar
