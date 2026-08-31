@@ -1,0 +1,10 @@
+{
+    "louislam/uptime-kuma": {
+        "version": "2.5.3",
+        "timestamp": 1788188403.3527143
+    },
+    "wazuh/wazuh": {
+        "version": "4.14.7",
+        "timestamp": 1788188404.257036
+    }
+}

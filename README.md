@@ -17,3 +17,6 @@ V1.1
 -Enlaces Directos e Identificación
 -Notificaciones Automáticas (Telegram / Slack / Discord / Email)
 
+
+31-8-2026
+-Correccion sobre la no lectura de los sistemas monitoreados error en las API's

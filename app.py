@@ -1,3 +1,6 @@
+import importlib
+import scanner
+importlib.reload(scanner)
 import streamlit as st
 
 from auth import requerir_autenticacion
